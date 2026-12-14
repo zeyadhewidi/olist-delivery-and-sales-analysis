@@ -74,8 +74,11 @@ GROUP BY 1
 ORDER BY orders;
 
 -- name: distance
+-- The 0. row is orders whose zip prefix is not in the geolocation file. It is a
+-- row of its own so that unknown distance is never counted inside a bucket.
 SELECT
     CASE
+        WHEN distance_km IS NULL THEN '0. no distance'
         WHEN distance_km < 50   THEN '1. under 50 km'
         WHEN distance_km < 150  THEN '2. 50-150 km'
         WHEN distance_km < 400  THEN '3. 150-400 km'

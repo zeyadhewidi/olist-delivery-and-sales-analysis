@@ -110,10 +110,13 @@ def build(con):
 
     # One coordinate pair per zip prefix. The raw file is a list of a million
     # points for about nineteen thousand prefixes, so averaging turns it into
-    # something joinable.
+    # something joinable. The prefix is padded to five characters here and in the
+    # two joins below, because the customer and seller files store it as a number
+    # and have dropped the leading zero on a quarter of the rows, which loses the
+    # join silently.
     con.execute("""
         CREATE OR REPLACE TABLE geo_zip AS
-        SELECT geolocation_zip_code_prefix AS zip,
+        SELECT lpad(geolocation_zip_code_prefix, 5, '0') AS zip,
                avg(geolocation_lat) AS lat, avg(geolocation_lng) AS lng
         FROM raw_geo GROUP BY 1
     """)
@@ -134,8 +137,8 @@ def build(con):
             JOIN raw_orders o USING (order_id)
             JOIN raw_customers c USING (customer_id)
             JOIN raw_sellers s USING (seller_id)
-            LEFT JOIN geo_zip gs ON gs.zip = s.seller_zip_code_prefix
-            LEFT JOIN geo_zip gc ON gc.zip = c.customer_zip_code_prefix
+            LEFT JOIN geo_zip gs ON gs.zip = lpad(s.seller_zip_code_prefix, 5, '0')
+            LEFT JOIN geo_zip gc ON gc.zip = lpad(c.customer_zip_code_prefix, 5, '0')
         )
         SELECT order_id, count(*) AS n_items, sum(price) AS price_total,
                sum(freight_value) AS freight_total, min(shipping_limit_date) AS ship_limit_at,

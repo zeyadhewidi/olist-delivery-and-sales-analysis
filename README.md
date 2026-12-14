@@ -52,9 +52,11 @@ transport, and it is as far as this data can take that argument.
 ![Review score by delay](outputs/review_score_by_delay.png)
 
 One check that did not work out: distance looks like a driver across states
-(11.7% late beyond 1,500 km against 7.0% at 150-400 km), but inside a single state
-it makes no difference at all (4.5% under 100 km, 4.8% at 100-400 km, 2.5% beyond).
-So distance is partly standing in for which state route a parcel is on.
+(11.7% late beyond 1,500 km against 6.3% at 150-400 km), but inside a single state
+it makes no difference at all (4.5% under 100 km, 4.9% at 100-400 km, 3.1% beyond).
+So distance is partly standing in for which state route a parcel is on. 478 orders
+have no usable zip match and are reported as their own row rather than folded into
+a bucket.
 
 ## What I would do about it
 
