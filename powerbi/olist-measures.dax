@@ -1,0 +1,189 @@
+// =====================================================================
+// Olist delivery and retention - DAX measures
+// Paste each block into Power BI with New measure.
+// The "should read" value next to each name is what the card must show
+// with no filters applied. If a measure does not match, the model or the
+// column types are wrong, not the formula.
+// =====================================================================
+
+
+// ---------- Orders and lateness ----------
+
+Delivered Orders =
+CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[Is Delivered] = 1 )
+// Every order that reached the customer. Should read 96,470.
+
+Late Orders =
+CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[Is Delivered] = 1, FactOrders[Is Late] = 1 )
+// Delivered orders that arrived on a later day than the promised date. Should read 6,534.
+
+Late Rate % =
+DIVIDE ( [Late Orders], [Delivered Orders] )
+// The headline. Should read 6.77%.
+
+Median Days vs Promise =
+CALCULATE ( MEDIAN ( FactOrders[Delay Days] ), FactOrders[Is Delivered] = 1 )
+// Negative means early. Should read -12, so half of all orders arrive 12 days early or more.
+
+Avg Promised Days =
+CALCULATE ( AVERAGE ( FactOrders[Promised Days] ), FactOrders[Is Delivered] = 1 )
+// The average window the company promised. Should read 24.4.
+
+Avg Actual Days =
+CALCULATE ( AVERAGE ( FactOrders[Lead Days] ), FactOrders[Is Delivered] = 1 )
+// The average days it actually took. Should read 12.5.
+
+Avg Unused Buffer Days =
+[Avg Promised Days] - [Avg Actual Days]
+// How much of the promise is never used. Should read 11.9.
+
+% More Than A Week Early =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[Is Delivered] = 1, FactOrders[Delay Days] <= -7 ),
+    [Delivered Orders]
+)
+// Share that arrived a week or more before the promise. Should read 78.9%.
+
+
+// ---------- The handover, which is the one lever the marketplace controls ----------
+
+Late Handover Orders =
+CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[Is Delivered] = 1, FactOrders[Handover Late] = 1 )
+// Orders where the carrier received the parcel after the ship-by date. Should read 8,723.
+
+Late Handover Rate % =
+DIVIDE ( [Late Handover Orders], [Delivered Orders] )
+// Share of delivered orders with a late handover. Should read 9.04%.
+
+Late Rate When Handover Late =
+CALCULATE ( [Late Rate %], FactOrders[Handover Late] = 1 )
+// Late rate among orders handed over late. Should read 20.80%.
+
+Late Rate When Handover On Time =
+CALCULATE ( [Late Rate %], FactOrders[Handover Late] = 0 )
+// Late rate among orders handed over on time. Should read 5.38%.
+
+Handover Gap =
+[Late Rate When Handover Late] - [Late Rate When Handover On Time]
+// The difference in percentage points. Should read 15.42.
+
+
+// ---------- Reviews ----------
+
+Avg Review Score =
+CALCULATE ( AVERAGE ( FactOrders[Review Score] ), FactOrders[Is Delivered] = 1 )
+// Average review across delivered orders that have one. Should read 4.16.
+
+Avg Review Late =
+CALCULATE ( [Avg Review Score], FactOrders[Is Late] = 1 )
+// Should read 2.27.
+
+Avg Review On Time =
+CALCULATE ( [Avg Review Score], FactOrders[Is Late] = 0 )
+// Should read 4.29.
+
+% 1-2 Star Late Orders =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[Is Delivered] = 1, FactOrders[Is Late] = 1, FactOrders[Review Score] <= 2 ),
+    CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[Is Delivered] = 1, FactOrders[Is Late] = 1, NOT ISBLANK ( FactOrders[Review Score] ) )
+)
+// Share of reviewed late orders rated 1 or 2. Should read 62.4%.
+// The denominator excludes orders with no review on purpose, which is why it is 6,381 and not 6,534.
+
+
+// ---------- Money ----------
+
+Goods Value =
+CALCULATE ( SUM ( FactOrderItems[Price] ), FactOrderItems[Is Delivered] = 1 )
+// Total goods value on delivered orders. Should read R$ 13,220,249.
+
+Freight Value =
+CALCULATE ( SUM ( FactOrderItems[Freight Value] ), FactOrderItems[Is Delivered] = 1 )
+// Total freight the customer paid. Should read R$ 2,202,836.
+
+Freight % of Goods =
+DIVIDE ( [Freight Value], [Goods Value] )
+// Should read 16.66%. This is what the customer paid, not company cost.
+
+Avg Goods Value per Order =
+DIVIDE ( [Goods Value], CALCULATE ( DISTINCTCOUNT ( FactOrderItems[Order ID] ), FactOrderItems[Is Delivered] = 1 ) )
+// Should read R$ 137.04.
+
+
+// ---------- Customers and retention ----------
+
+Customers =
+CALCULATE ( DISTINCTCOUNT ( FactOrders[Customer Key] ), FactOrders[Is Delivered] = 1 )
+// Distinct people with a delivered order. Should read 93,350.
+
+Repeat Customers =
+COUNTROWS ( FILTER ( VALUES ( FactOrders[Customer Key] ), CALCULATE ( [Delivered Orders] ) > 1 ) )
+// Customers with two or more delivered orders. Should read 2,801.
+
+Repeat Rate % =
+DIVIDE ( [Repeat Customers], [Customers] )
+// Should read 3.00%.
+
+Repeat Customers Before Delivery =
+CALCULATE (
+    COUNTROWS ( FactOrders ),
+    FactOrders[Is Delivered] = 1,
+    FactOrders[Order Sequence] = 2,
+    FactOrders[Days Since First Delivery] <= 0
+)
+// Repeat customers whose second order came on or before the day the first was delivered. Should read 1,086.
+
+Share of Repeat Customers Before Delivery % =
+DIVIDE (
+    [Repeat Customers Before Delivery],
+    CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[Is Delivered] = 1, FactOrders[Order Sequence] = 2 )
+)
+// Should read 38.8%. This is the finding that moves the plan.
+
+Median Days From Delivery To Second Order =
+CALCULATE ( MEDIAN ( FactOrders[Days Since First Delivery] ), FactOrders[Is Delivered] = 1, FactOrders[Order Sequence] = 2 )
+// Should read 18.
+
+Eligible Customers 90d =
+CALCULATE (
+    COUNTROWS ( FactOrders ),
+    FactOrders[Is Delivered] = 1,
+    FactOrders[Order Sequence] = 1,
+    FactOrders[Is Eligible Cohort] = 1
+)
+// Customers whose first order was delivered on or before 3 June 2018. Should read 73,374.
+
+Returned Within 90 Days =
+CALCULATE (
+    COUNTROWS ( FactOrders ),
+    FactOrders[Is Delivered] = 1,
+    FactOrders[Order Sequence] = 2,
+    FactOrders[Is Eligible Cohort] = 1,
+    FactOrders[Days Since First Delivery] <= 90
+)
+// Should read 1,755.
+
+90-Day Repeat Rate % =
+DIVIDE ( [Returned Within 90 Days], [Eligible Customers 90d] )
+// The number to manage on. Should read 2.39%.
+
+Repeat Rate By Day 7 % =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( FactOrders ),
+        FactOrders[Is Delivered] = 1,
+        FactOrders[Order Sequence] = 2,
+        FactOrders[Is Eligible Cohort] = 1,
+        FactOrders[Days Since First Delivery] <= 7
+    ),
+    [Eligible Customers 90d]
+)
+// Share of eligible customers who ordered again inside a week of delivery. Should read 1.51%.
+// The same pattern with <= 30 gives 1.85% and <= 90 gives the 2.39% above.
+
+
+// ---------- Distance ----------
+
+Avg Distance Km =
+CALCULATE ( AVERAGE ( FactOrders[Distance Km] ), FactOrders[Is Delivered] = 1 )
+// Straight-line kilometres between zip centroids. Should read 601.
