@@ -125,6 +125,15 @@ python analysis.py
 against the published dataset, loads them into DuckDB, runs the queries in `queries.sql`, prints
 each result and writes the three charts into `outputs/`. Under a minute end to end.
 
+## The Power BI build kit
+
+`powerbi/` is a build kit, not a finished report. There is no `.pbix` file in this repository and no dashboard has been published. What is there is everything needed to build the two-page report yourself, in about an hour, with the same numbers as the analysis above.
+
+- [`powerbi/olist-powerbi-guide.pdf`](powerbi/olist-powerbi-guide.pdf): a 13-page step-by-step guide, in Arabic, from installing Power BI Desktop to a finished local file.
+- [`powerbi/olist-measures.dax`](powerbi/olist-measures.dax): the 32 DAX measures, each with the value its card should show with no filters applied, so a wrong model or a wrong column type shows up as a wrong number instead of a plausible one.
+- [`powerbi/powerbi-star-schema.zip`](powerbi/powerbi-star-schema.zip): the six tables to import, FactOrders, FactOrderItems, DimCustomer, DimProduct, DimSeller and DimDate, built from the same data as `analysis.py`.
+- [`powerbi/olist-dashboard-page1.png`](powerbi/olist-dashboard-page1.png) and [`powerbi/olist-dashboard-page2.png`](powerbi/olist-dashboard-page2.png): the design target for the two pages, meaning the intended layout and charts. They show what the report is meant to look like. They are not screenshots of a report that exists.
+
 ## What this cannot tell you
 
 - **Which carrier was responsible.** There is no carrier id in the data. The carrier leg is
