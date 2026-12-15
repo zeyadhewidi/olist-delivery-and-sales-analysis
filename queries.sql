@@ -48,7 +48,10 @@ SELECT
     date_trunc('month', purchased_at)::DATE                           AS month,
     count(*)                                                          AS orders,
     round(100.0 * avg(CASE WHEN delay_days > 0 THEN 1 ELSE 0 END), 2) AS late_rate_pct,
-    round(100.0 * avg(handover_late), 2)                              AS late_handover_pct,
+    -- averaged over orders where both dates exist; unknown handover dates are
+    -- counted separately by the handover query below, not assumed on time
+    round(100.0 * avg(handover_late) FILTER (WHERE handover_late IS NOT NULL), 2) AS late_handover_pct,
+    sum(handover_unknown)                                             AS orders_with_unknown_handover,
     round(avg(carrier_to_customer_days), 2)                           AS carrier_leg_days
 FROM orders_clean
 GROUP BY 1
@@ -56,8 +59,12 @@ HAVING count(*) >= 100
 ORDER BY 1;
 
 -- name: handover
+-- Three groups, not two: an order whose handover date is missing cannot be
+-- called on time, so it is reported on its own line instead of inside one.
 SELECT
-    CASE WHEN handover_late = 1 THEN 'handed over late' ELSE 'handed over on time' END AS handover,
+    CASE WHEN handover_late IS NULL THEN 'handover date unknown'
+         WHEN handover_late = 1 THEN 'handed over late'
+         ELSE 'handed over on time' END AS handover,
     count(*)                                                          AS orders,
     round(100.0 * avg(CASE WHEN delay_days > 0 THEN 1 ELSE 0 END), 2) AS late_rate_pct
 FROM orders_clean

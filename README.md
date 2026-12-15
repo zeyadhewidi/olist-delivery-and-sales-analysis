@@ -90,8 +90,11 @@ Inside the 96,470 delivered orders:
 
 - **Promise date missing: none.** Not one order. So the late rate needs no correction for a
   missing promise, and 6.77% is computed on the full base.
-- **Carrier handover timestamp missing: 1 order.** Late handover is therefore 8,723 of 96,469
-  known, 9.04% of delivered orders.
+- **Carrier handover timestamp missing: 1 order.** That order is not counted as an on-time
+  handover: the flag is left empty for it and it is reported on its own line, so the handover
+  comparison runs on the 96,469 orders where both dates exist. Late handover is 8,723 of those,
+  9.04%. Treating the unknown order as on time would give 9.04% as well, so no figure on this
+  page moves; the code just no longer assumes it either way.
 - **Review missing: 646 orders, 0.67%.** Review averages are computed on the 95,824 orders that
   have one, which is why the late-order review figure covers 6,381 orders and not 6,534.
 - **Distance missing: 478 orders, 0.50%.** These appear as their own row in the distance query

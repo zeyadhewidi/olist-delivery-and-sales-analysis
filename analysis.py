@@ -165,7 +165,16 @@ def build(con):
                -- order counts as a late handover if the carrier was late for any
                -- one of them. Per item would be more precise, per order is what
                -- the rest of the analysis needs.
-               CASE WHEN o.order_delivered_carrier_date > sh.ship_limit_at THEN 1 ELSE 0 END AS handover_late
+               --
+               -- A missing date is NULL, not 0. Comparing NULL falls through to
+               -- ELSE 0, which would count an order with no handover date as an
+               -- on-time handover; keeping it NULL means every average over this
+               -- column is taken over orders where both dates exist, and
+               -- handover_unknown carries the count so it can be reported.
+               CASE WHEN o.order_delivered_carrier_date IS NULL OR sh.ship_limit_at IS NULL THEN NULL
+                    WHEN o.order_delivered_carrier_date > sh.ship_limit_at THEN 1
+                    ELSE 0 END AS handover_late,
+               CASE WHEN o.order_delivered_carrier_date IS NULL OR sh.ship_limit_at IS NULL THEN 1 ELSE 0 END AS handover_unknown
         FROM raw_orders o
         JOIN raw_customers c USING (customer_id)
         LEFT JOIN order_shipping sh USING (order_id)
