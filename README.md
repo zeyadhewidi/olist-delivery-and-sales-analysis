@@ -35,7 +35,7 @@ It runs on the public Olist dataset: 96,470 delivered orders, September 2016 to 
 | Median result against the promise | 12 days early |
 | Average promise / average actual delivery | 24.4 days / 12.5 days |
 | Average review score, on time vs late | 4.29 vs 2.27 |
-| Revenue in the data, goods plus freight | R$15.7M over 98,206 orders |
+| Goods plus freight, delivered orders only | R$15.42M over 96,470 orders |
 | Freight as a share of goods value | 16.66%, R$22.83 per order |
 | Customers who ordered a second time | 3.0% of 93,350 |
 
@@ -124,15 +124,6 @@ python analysis.py
 `analysis.py` downloads the nine CSVs into `data/` if they are not there, checks every row count
 against the published dataset, loads them into DuckDB, runs the queries in `queries.sql`, prints
 each result and writes the three charts into `outputs/`. Under a minute end to end.
-
-## The Power BI build kit
-
-`powerbi/` is a build kit, not a finished report. There is no `.pbix` file in this repository and no dashboard has been published. What is there is everything needed to build the two-page report yourself, in about an hour, with the same numbers as the analysis above.
-
-- [`powerbi/olist-powerbi-guide.pdf`](powerbi/olist-powerbi-guide.pdf): a 13-page step-by-step guide, in Arabic, from installing Power BI Desktop to a finished local file.
-- [`powerbi/olist-measures.dax`](powerbi/olist-measures.dax): the 32 DAX measures, each with the value its card should show with no filters applied, so a wrong model or a wrong column type shows up as a wrong number instead of a plausible one.
-- [`powerbi/powerbi-star-schema.zip`](powerbi/powerbi-star-schema.zip): the six tables to import, FactOrders, FactOrderItems, DimCustomer, DimProduct, DimSeller and DimDate, built from the same data as `analysis.py`.
-- [`powerbi/olist-dashboard-page1.png`](powerbi/olist-dashboard-page1.png) and [`powerbi/olist-dashboard-page2.png`](powerbi/olist-dashboard-page2.png): the design target for the two pages, meaning the intended layout and charts. They show what the report is meant to look like. They are not screenshots of a report that exists.
 
 ## What this cannot tell you
 
