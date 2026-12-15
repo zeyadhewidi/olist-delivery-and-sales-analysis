@@ -42,7 +42,7 @@ It runs on the public Olist dataset: 96,470 delivered orders, September 2016 to 
 | Factor | Late rate |
 |---|---|
 | Seller handed over after the ship-by date (8,723 orders) | 20.80% |
-| Seller handed over on time (87,747 orders) | 5.38% |
+| Seller handed over on time (87,746 orders) | 5.38% |
 | Seller in another state (61,895 orders) | 8.03% |
 | Seller in the same state (34,575 orders) | 4.52% |
 | Promised in 7 days or less (1,260 orders) | 16.90% |
