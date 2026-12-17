@@ -102,8 +102,7 @@ Inside the 96,470 delivered orders:
 
 Two rates come out of this, and both are honest:
 
-- **6.77%**: late among orders that were delivered. This is the number on the CV and the one to
-  quote. It is a floor, because an order that never arrived is not in it.
+- **6.77%**: late among orders that were delivered. It is a floor, because an order that never arrived is not in it.
 - **8.99%**: did not arrive by the promised date, counting the 2,346 non-canceled orders that
   never reached "delivered" as misses. That is an upper bound, because 1,729 of them were still
   in transit when the dataset ends. Quoting it without that caveat would be wrong.
